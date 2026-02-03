@@ -1,7 +1,77 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
+from datetime import datetime
+from db import get_db
+from utils.validators import is_valid_email, is_valid_password
+from utils.auth import hash_password, verify_password, create_jwt
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
-@auth_bp.get("/ping")
-def ping():
-    return jsonify(message="auth routes ok"), 200
+
+#Register
+@auth_bp.post("/register")
+def register():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not is_valid_email(email):
+        return jsonify(error="Invalid email"), 400
+    if not is_valid_password(password):
+        return jsonify(error="Password must be at least 8 characters"), 400
+
+    db = get_db()
+    users = db["users"]
+
+    if users.find_one({"email": email}):
+        return jsonify(error="Email already registered"), 409
+
+    user_doc = {
+        "email": email,
+        "passwordHash": hash_password(password),
+        "createdAt": datetime.utcnow(),
+        "profile": {
+            "goal": None,
+            "experienceLevel": None,
+            "lifestyle": None
+        }
+    }
+
+    result = users.insert_one(user_doc)
+
+    return jsonify(message="Registered", userId=str(result.inserted_id)), 201
+
+
+
+#Login
+@auth_bp.post("/login")
+def login():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not email or not password:
+        return jsonify(error="Email and password are required"), 400
+
+    db = get_db()
+    users = db["users"]
+    user = users.find_one({"email": email})
+
+    if not user:
+        return jsonify(error="Invalid credentials"), 401
+
+    if not verify_password(password, user["passwordHash"]):
+        return jsonify(error="Invalid credentials"), 401
+
+    token = create_jwt(str(user["_id"]))
+    return jsonify(
+        message="Logged in",
+        token=token,
+        userId=str(user["_id"]),
+        email=user["email"]
+    ), 200
+
+
+
+
+
+
