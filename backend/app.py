@@ -4,6 +4,8 @@ from db import get_db
 from routes.auth_routes import auth_bp
 from routes.user_routes import user_bp
 from routes.cycle_routes import cycle_bp
+from routes.workout_routes import workout_bp
+
 
 app = Flask(__name__)
 CORS(app)
@@ -11,6 +13,8 @@ CORS(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(cycle_bp)
+app.register_blueprint(workout_bp)
+
 
 @app.get("/health")
 def health():

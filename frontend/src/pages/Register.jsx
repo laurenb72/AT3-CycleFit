@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiFetch } from "../api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import PublicLayout from "../components/PublicLayout";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -23,14 +24,18 @@ export default function Register() {
   }
 
   return (
-    <div>
-      <h2>Register</h2>
-      {err && <p style={{ color: "red" }}>{err}</p>}
-      <form onSubmit={onSubmit}>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
-        <button type="submit">Create account</button>
+    <PublicLayout title="Create your account" subtitle="Start tracking your cycle and tailoring training.">
+      {err && <div className="error" style={{ marginBottom: 12 }}>{err}</div>}
+
+      <form onSubmit={onSubmit} className="row">
+        <input className="input" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="input" autoComplete="new-password" placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button className="btn" type="submit">Sign up</button>
       </form>
-    </div>
+
+      <p className="p" style={{ marginTop: 14 }}>
+        Already have an account? <Link to="/login" style={{ color: "var(--primary)" }}>Log in</Link>
+      </p>
+    </PublicLayout>
   );
 }

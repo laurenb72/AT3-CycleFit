@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiFetch, setToken } from "../api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import PublicLayout from "../components/PublicLayout";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -24,14 +25,18 @@ export default function Login() {
   }
 
   return (
-    <div>
-      <h2>Login</h2>
-      {err && <p style={{ color: "red" }}>{err}</p>}
-      <form onSubmit={onSubmit}>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
-        <button type="submit">Login</button>
+    <PublicLayout title="Welcome back" subtitle="Log in to your cycle-aware fitness dashboard.">
+      {err && <div className="error" style={{ marginBottom: 12 }}>{err}</div>}
+
+      <form onSubmit={onSubmit} className="row">
+        <input className="input" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="input" autoComplete="current-password" placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button className="btn" type="submit">Login</button>
       </form>
-    </div>
+
+      <p className="p" style={{ marginTop: 14 }}>
+        New here? <Link to="/register" style={{ color: "var(--primary)" }}>Create an account</Link>
+      </p>
+    </PublicLayout>
   );
 }
