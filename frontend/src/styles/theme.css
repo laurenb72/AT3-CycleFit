@@ -1,34 +1,43 @@
 :root{
-  --bg: #fbf7ff;             /* lavender */
-  --card: rgba(255,255,255,.75);
-  --card-border: rgba(255,255,255,.55);
-  --text: #2a2a2a;
-  --muted: #666;
+  /* Design tokens used across the app for consistent colour + spacing */
+  --bg: #fbf7ff;             /* base page background */
+  --card: rgba(255,255,255,.75);       /* translucent card fill */
+  --card-border: rgba(255,255,255,.55);/* subtle edge to separate card from background */
+  --text: #2a2a2a;            /* default text colour */
+  --muted: #666;              /* secondary text colour */
 
+  /* Accent colours used for gradients, borders, and highlights */
   --pink: #ffd6e7;
   --blue: #cfeaff;
   --yellow: #fff3b0;
   --green: #d7f8d7;
   --purple: #e7d7ff;
 
-  --primary: #7a5cff;        /* soft purple */
-  --primary2: #4aa3ff;       /* baby blue */
-  --danger: #ff4d6d;
+  /* Primary brand colours (referenced via var(--primary) etc.) */
+  --primary: #7a5cff;        /* purple accent */
+  --primary2: #4aa3ff;       /* blue accent */
+  --danger: #ff4d6d;         /* destructive action colour */
 
+  /* Shared shadow + rounding scale for a cohesive UI “feel” */
   --shadow: 0 10px 30px rgba(0,0,0,.08);
   --radius: 18px;
   --radius2: 26px;
   --pad: 18px;
 
-  --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  /* Font stack with Inter first, then system fallbacks */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
 }
 
+/* Global box model reset so padding/borders don't break sizing calculations */
 *{ box-sizing: border-box; }
 html, body { height: 100%; }
+
 body{
   margin: 0;
   font-family: var(--font);
   color: var(--text);
+
+  /* Layered gradients create the soft “glass + pastel” background */
   background:
     radial-gradient(circle at 10% 15%, var(--pink) 0%, transparent 35%),
     radial-gradient(circle at 90% 20%, var(--blue) 0%, transparent 35%),
@@ -37,30 +46,42 @@ body{
     linear-gradient(180deg, var(--bg), #ffffff);
 }
 
+/* Links inherit text colour; routing is handled by React Router */
 a{ color: inherit; text-decoration: none; }
+
 .container{
+  /* Constrains content width and centers it while staying responsive */
   width: min(1100px, 92vw);
   margin: 0 auto;
-  padding: 28px 0;
+  padding: 34px 0;
 }
 
 .card{
+  /* “Glass card” effect: translucent fill + blur + soft shadow */
   background: var(--card);
   border: 1px solid var(--card-border);
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow);
   border-radius: var(--radius2);
-  padding: 22px;
+  padding: 26px;
 }
 
+/* Typographic helpers used in PublicLayout + pages */
 .h1{ font-size: 34px; margin: 0 0 10px; letter-spacing: -0.5px; }
 .h2{ font-size: 22px; margin: 0 0 12px; }
-.p{ color: var(--muted); margin-top: 0; }
+.p{
+  color: var(--muted);
+  margin-top: 0;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
 
-.row{ display: grid; gap: 12px; }
-.row2{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* Layout utilities */
+.row{ display: grid; gap: 14px; }
+.row2{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 720px){ .row2{ grid-template-columns: 1fr; } }
 
+/* Form control baseline styling */
 .input{
   width: 100%;
   border: 1px solid rgba(0,0,0,.08);
@@ -71,10 +92,12 @@ a{ color: inherit; text-decoration: none; }
   font-size: 14px;
 }
 .input:focus{
+  /* Focus ring uses primary colour for accessibility feedback */
   border-color: rgba(122,92,255,.55);
   box-shadow: 0 0 0 4px rgba(122,92,255,.15);
 }
 
+/* Primary button with gradient background */
 .btn{
   border: none;
   cursor: pointer;
@@ -85,14 +108,20 @@ a{ color: inherit; text-decoration: none; }
   box-shadow: 0 10px 24px rgba(74,163,255,.18);
 }
 .btn:active{ transform: translateY(1px); }
+
+/* Secondary button removes gradient for a neutral look */
 .btn.secondary{
   background: rgba(255,255,255,.85);
   border: 1px solid rgba(0,0,0,.08);
   box-shadow: none;
 }
+
+/* Danger button signals destructive actions like logout */
 .btn.danger{
   background: linear-gradient(90deg, #ffd6e7, #ffb3c6);
 }
+
+/* Error banner used across forms/pages */
 .error{
   background: rgba(255,77,109,.10);
   border: 1px solid rgba(255,77,109,.25);
@@ -100,6 +129,8 @@ a{ color: inherit; text-decoration: none; }
   border-radius: 14px;
   color: #b4002a;
 }
+
+/* Badge chip used for compact metadata display */
 .badge{
   display: inline-block;
   padding: 6px 10px;
@@ -107,4 +138,206 @@ a{ color: inherit; text-decoration: none; }
   background: rgba(122,92,255,.12);
   font-size: 12px;
   color: rgba(40,40,40,.85);
+}
+.badge.big {
+  font-size: 14px;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+
+/* Page headings share a consistent size, with per-page accent colours */
+.pageTitle{
+  font-size: 26px;
+  margin: 0 0 12px;
+  letter-spacing: -0.4px;
+  font-weight: 800;
+}
+.pageTitle.dashboard{ color: var(--primary); }
+.pageTitle.cycle{ color: #2f9eaa; }
+.pageTitle.profile{ color: #ff5aa5; }
+.pageTitle.learning{ color: #ffb703; }
+.pageTitle.calendar{ color: #3a86ff; }
+.pageTitle.progress{ color: #43aa8b; }
+.pageTitle.workouts{ color: #6c63ff; }
+
+/* Status tags represent schedule state (planned/completed/skipped) */
+.tag{
+  display:inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.7);
+}
+.tag.big {
+  font-size: 12px;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+.tag.planned{ background: rgba(207,234,255,.6); }
+.tag.completed{ background: rgba(215,248,215,.65); }
+.tag.skipped{ background: rgba(255,214,231,.65); }
+
+/* Difficulty/intensity badges share the same class naming to keep JSX simple */
+.badge.low{ background: rgba(215,248,215,.6); }
+.badge.moderate{ background: rgba(255,243,176,.7); }
+.badge.high{ background: rgba(255,214,231,.75); }
+
+/* Grid used for listing workouts (responsive breakpoints shrink columns) */
+.weekGrid{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+@media (max-width: 980px){
+  .weekGrid{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px){
+  .weekGrid{ grid-template-columns: 1fr; }
+}
+
+/* Hover lift gives clickable cards a clear affordance */
+.dayCard{
+  cursor:pointer;
+  transition: transform .08s ease;
+}
+.dayCard:hover{ transform: translateY(-2px); }
+
+/* Text colour utility classes used for badges/tags */
+.textPink { color: #ff4d8d; }
+.textBlue { color: #2f80ed; }
+.textPurple { color: #7a5cff; }
+.textGreen { color: #2f9e44; }
+.textPurple2{ color: var(--primary); }
+.textTeal{ color: #2f9eaa; }
+.textPink2{ color: #ff5aa5; }
+.textYellow{ color: #ffb703; }
+.textBlue2{ color: #3a86ff; }
+.textGreen2{ color: #43aa8b; }
+.textIndigo{ color: #6c63ff; }
+
+/* Border variants let the same badge component be reused with different accents */
+.badge.borderPink { border: 2px solid rgba(255, 214, 231, 0.95); }
+.badge.borderBlue { border: 2px solid rgba(207, 234, 255, 0.95); }
+.badge.borderYellow { border: 2px solid rgba(255, 243, 176, 0.95); }
+.badge.borderGreen { border: 2px solid rgba(215, 248, 215, 0.95); }
+.badge.borderPurple { border: 2px solid rgba(231, 215, 255, 0.95); }
+.badge.borderStrong { box-shadow: 0 8px 18px rgba(0,0,0,.06); }
+
+.tag.borderPink { border: 2px solid rgba(255, 214, 231, 0.95); }
+.tag.borderStrong { box-shadow: 0 8px 18px rgba(0,0,0,.06); }
+
+/* Cycle wheel uses conic-gradient and CSS vars supplied by Cycle.jsx */
+.cycleWheelWrap{
+  display: grid;
+  place-items: center;
+  margin-top: 14px;
+}
+
+.cycleWheel{
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  border: 2px solid rgba(0,0,0,.06);
+
+  background:
+    conic-gradient(
+      rgba(255,214,231,.9) 0deg var(--mEnd, 64deg),
+      rgba(207,234,255,.9) var(--mEnd, 64deg) var(--fEnd, 167deg),
+      rgba(255,243,176,.95) var(--fEnd, 167deg) var(--oEnd, 206deg),
+      rgba(215,248,215,.95) var(--oEnd, 206deg) 360deg
+    );
+}
+
+/* Inner circle creates the “donut” look and provides contrast for the label */
+.cycleWheel::after{
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.82);
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+/* Dot is rotated around the centre by the --angle var, mapping cycleDay -> degrees */
+.cycleWheelDot{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #7a5cff;
+  border: 3px solid rgba(255,255,255,.95);
+  box-shadow: 0 10px 18px rgba(0,0,0,.10);
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-70px);
+}
+
+/* Label sits above the pseudo-element and stays centred in the donut */
+.cycleWheelLabel{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  z-index: 2;
+  padding: 0 12px;
+}
+
+.cycleWheelLabel .big{
+  font-weight: 900;
+  font-size: 18px;
+}
+.cycleWheelLabel .small{
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Auth page branding utilities used by Login/Register layouts */
+.authBrand{
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 14px;
+}
+.authLogo{
+  height: 64px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,.10));
+}
+
+/* PublicLayout header row: text content left, logo slot right */
+.authHeaderRow{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.authHeaderRight{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.authTitleLogo{
+  height: 70px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,.10));
+}
+
+/* Responsive tweak: stack header elements on very small screens */
+@media (max-width: 520px){
+  .authHeaderRow{
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .authTitleLogo{
+    height: 48px;
+  }
 }

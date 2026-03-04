@@ -2,34 +2,67 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 
 export default function Profile() {
+  // me stores /users/me response (passwordHash excluded server-side)
   const [me, setMe] = useState(null);
+
+  // Controlled selects match backend enums validated in PUT /users/profile
   const [goal, setGoal] = useState("strength");
   const [experienceLevel, setExperienceLevel] = useState("beginner");
   const [lifestyle, setLifestyle] = useState("moderate");
+
+  // Feedback state for save/refresh operations
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  async function load() {
-    setErr(""); setMsg("");
+  async function load({ clearMsg = false } = {}) {
+    setErr("");
+    if (clearMsg) setMsg("");
+
+    // GET /users/me returns the user document including nested profile fields
     const data = await apiFetch("/users/me");
     setMe(data);
+
+    // Initialise form controls from stored profile values (fallback to defaults)
     setGoal(data.profile?.goal || "strength");
     setExperienceLevel(data.profile?.experienceLevel || "beginner");
     setLifestyle(data.profile?.lifestyle || "moderate");
   }
 
-  useEffect(() => { load().catch(e => setErr(e.message)); }, []);
+  useEffect(() => {
+    // Load profile once on mount; errors are routed into page-level error state
+    load({ clearMsg: true }).catch((e) => setErr(e.message));
+    // eslint-disable-next-line
+  }, []);
 
   async function save(e) {
     e.preventDefault();
-    setErr(""); setMsg("");
+    setErr("");
+    setMsg("");
+
     try {
+      // PUT /users/profile updates nested fields under profile.* in Mongo
       await apiFetch("/users/profile", {
         method: "PUT",
         body: JSON.stringify({ goal, experienceLevel, lifestyle }),
       });
-      setMsg("Profile saved ✅");
-      await load();
+
+      setMsg("Profile saved");
+
+      // Reload to ensure UI reflects the persisted server state
+      await load(); // keep msg visible
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  async function refresh() {
+    setErr("");
+    setMsg("");
+
+    try {
+      // Refresh is a read-only sync from backend into the form controls
+      await load({ clearMsg: false });
+      setMsg("Profile refreshed");
     } catch (e) {
       setErr(e.message);
     }
@@ -37,19 +70,35 @@ export default function Profile() {
 
   return (
     <div className="card">
-      <h2 className="h2">Profile</h2>
+      <h2 className="pageTitle profile">Profile</h2>
       <p className="p">Edit your goals and lifestyle so workouts can adapt to you.</p>
 
-      {err && <div className="error" style={{ marginBottom: 12 }}>{err}</div>}
-      {msg && <div className="card" style={{ background: "rgba(215,248,215,.55)", marginBottom: 12 }}>{msg}</div>}
-
-      {me && (
-        <div className="card" style={{ background: "rgba(255,255,255,.65)", marginBottom: 12 }}>
-          <div style={{ fontWeight: 700 }}>Account</div>
-          <div className="p" style={{ margin: 0 }}>{me.email}</div>
+      {err && (
+        <div className="error" style={{ marginBottom: 12 }}>
+          {err}
+        </div>
+      )}
+      {msg && (
+        <div className="card" style={{ background: "rgba(215,248,215,.55)", marginBottom: 12 }}>
+          {msg}
         </div>
       )}
 
+      {/* Account identifier is shown read-only; edits happen only on profile fields */}
+      {me && (
+        <div
+          className="card"
+          style={{
+            background: "rgba(255,255,255,.65)",
+            marginBottom: 12,
+            maxWidth: 700,
+          }}
+        >
+          <div style={{ fontWeight: 600 }}>Your Account : {me.email}</div>
+        </div>
+      )}
+
+      {/* Form posts selected enums to the backend which validates allowed values */}
       <form onSubmit={save} className="row2">
         <div className="row">
           <label style={{ fontWeight: 700 }}>Goal</label>
@@ -62,7 +111,11 @@ export default function Profile() {
 
         <div className="row">
           <label style={{ fontWeight: 700 }}>Experience level</label>
-          <select className="input" value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value)}>
+          <select
+            className="input"
+            value={experienceLevel}
+            onChange={(e) => setExperienceLevel(e.target.value)}
+          >
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
@@ -78,10 +131,13 @@ export default function Profile() {
           </select>
         </div>
 
+        {/* Buttons are type-aware: submit triggers save(), refresh is a non-submit action */}
         <div style={{ gridColumn: "1 / -1", display: "flex", gap: 10 }}>
-          <button className="btn" type="submit">Save</button>
-          <button className="btn secondary" type="button" onClick={() => load().catch(e => setErr(e.message))}>
-            Reset
+          <button className="btn" type="submit">
+            Save
+          </button>
+          <button className="btn" type="button" onClick={refresh}>
+            Refresh
           </button>
         </div>
       </form>

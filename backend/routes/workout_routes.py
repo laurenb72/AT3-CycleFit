@@ -5,6 +5,7 @@ from utils.cycle_logic import compute_cycle_day, phase_for_day
 
 workout_bp = Blueprint("workouts", __name__, url_prefix="/workouts")
 
+
 PHASE_INTENSITY = {
     "Menstrual": "Low",
     "Follicular": "Moderate/High",
@@ -19,6 +20,7 @@ WORKOUTS = {
     "Moderate/Low": {"name": "Steady Cardio + Mobility", "duration": 40},
 }
 
+
 @workout_bp.get("/recommendation")
 @token_required
 def recommendation():
@@ -29,14 +31,11 @@ def recommendation():
     if not cycle:
         return jsonify(error="No cycle data found. Please set cycle first."), 404
 
+    # Phase is computed from lastPeriodDate and then mapped to an intensity band
     cycle_day = compute_cycle_day(cycle["lastPeriodDate"])
     phase, _ = phase_for_day(cycle_day, int(cycle.get("cycleLength", 28)))
 
     intensity = PHASE_INTENSITY.get(phase, "Moderate/Low")
     workout = WORKOUTS.get(intensity, WORKOUTS["Moderate/Low"])
 
-    return jsonify(
-        phase=phase,
-        recommendedIntensity=intensity,
-        recommendedWorkout=workout
-    ), 200
+    return jsonify(phase=phase, recommendedIntensity=intensity, recommendedWorkout=workout), 200

@@ -1,13 +1,25 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Character encoding for consistent text rendering -->
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <!-- Favicon served from the Vite public root -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Responsive viewport so mobile devices scale correctly -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>CycleFit</title>
+
+    <!-- Preconnect improves font load performance by warming up the connection -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Inter is the primary UI font (referenced in theme.css via --font) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body>
+    <!-- React mounts into this container via ReactDOM.createRoot(...) -->
     <div id="root"></div>
+    <!-- Vite entry point for the SPA bundle -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

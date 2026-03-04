@@ -5,12 +5,14 @@ from bson import ObjectId
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
 
+
 @user_bp.get("/me")
 @token_required
 def me():
     db = get_db()
     users = db["users"]
 
+    # Projection excludes passwordHash so it can never leak to the client
     user = users.find_one({"_id": ObjectId(request.user_id)}, {"passwordHash": 0})
     if not user:
         return jsonify(error="User not found"), 404
@@ -28,6 +30,7 @@ def update_profile():
     experience = data.get("experienceLevel")
     lifestyle = data.get("lifestyle")
 
+    # Whitelisting prevents unexpected values and keeps analytics/UI mapping simple
     allowed_goals = {"fat_loss", "strength", "endurance"}
     allowed_exp = {"beginner", "intermediate", "advanced"}
     allowed_life = {"low", "moderate", "high_activity"}
@@ -42,16 +45,16 @@ def update_profile():
     db = get_db()
     users = db["users"]
 
+    # Dot-notation updates only the nested profile fields, leaving the rest unchanged
     users.update_one(
         {"_id": ObjectId(request.user_id)},
-        {"$set": {
-            "profile.goal": goal,
-            "profile.experienceLevel": experience,
-            "profile.lifestyle": lifestyle
-        }}
+        {
+            "$set": {
+                "profile.goal": goal,
+                "profile.experienceLevel": experience,
+                "profile.lifestyle": lifestyle,
+            }
+        },
     )
 
     return jsonify(message="Profile updated"), 200
-
-
-
